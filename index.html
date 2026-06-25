@@ -4,450 +4,244 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MC Checker ⛏️</title>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
 
-  * { margin:0; padding:0; box-sizing:border-box; }
+  *{margin:0;padding:0;box-sizing:border-box}
 
-  :root {
-    --bg: #0f0f17;
-    --panel: #1a1a2e;
-    --panel2: #16162a;
-    --border: #2a2a4a;
-    --p1: #4ade80;
-    --p1dim: #22633e;
-    --p1bg: rgba(74,222,128,0.06);
-    --p2: #60a5fa;
-    --p2dim: #1e3a5f;
-    --p2bg: rgba(96,165,250,0.06);
-    --gold: #fbbf24;
-    --golddim: #78590e;
-    --text: #e2e8f0;
-    --muted: #64748b;
-    --check: #fbbf24;
-    --checkbg: rgba(251,191,36,0.1);
-    --danger: #f87171;
+  :root{
+    --bg:#0f0f17;--panel:#1a1a2e;--border:#2a2a4a;
+    --p1:#4ade80;--p1dim:#22633e;--p1bg:rgba(74,222,128,.06);
+    --p2:#60a5fa;--p2dim:#1e3a5f;--p2bg:rgba(96,165,250,.06);
+    --gold:#fbbf24;--golddim:#78590e;
+    --text:#e2e8f0;--muted:#64748b;
+    --check:#fbbf24;--checkbg:rgba(251,191,36,.1);
   }
 
-  body {
-    font-family: 'Inter', sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    overflow-x: hidden;
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--bg);color:var(--text);
+    min-height:100vh;overflow-x:hidden;
   }
-
-  body::before {
-    content:'';
-    position:fixed;
-    inset:0;
+  body::before{
+    content:'';position:fixed;inset:0;
     background:
-      radial-gradient(ellipse at 20% 0%, rgba(74,222,128,0.03) 0%, transparent 60%),
-      radial-gradient(ellipse at 80% 0%, rgba(96,165,250,0.03) 0%, transparent 60%),
-      radial-gradient(ellipse at 50% 100%, rgba(251,191,36,0.02) 0%, transparent 50%);
-    pointer-events:none;
-    z-index:0;
+      radial-gradient(ellipse at 20% 0%,rgba(74,222,128,.03) 0%,transparent 60%),
+      radial-gradient(ellipse at 80% 0%,rgba(96,165,250,.03) 0%,transparent 60%),
+      radial-gradient(ellipse at 50% 100%,rgba(251,191,36,.02) 0%,transparent 50%);
+    pointer-events:none;z-index:0;
   }
 
-  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:16px; }
+  .wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px}
 
-  /* ===== HEADER ===== */
-  .top-bar {
-    text-align:center;
-    padding:28px 16px 20px;
+  .top-bar{text-align:center;padding:28px 16px 20px}
+  .logo{
+    font-family:'Press Start 2P',monospace;font-size:22px;
+    color:var(--gold);text-shadow:0 0 30px rgba(251,191,36,.3);
+    margin-bottom:4px;letter-spacing:2px;
   }
-  .logo {
-    font-family:'Press Start 2P', monospace;
-    font-size:22px;
-    color:var(--gold);
-    text-shadow: 0 0 30px rgba(251,191,36,0.3);
-    margin-bottom:4px;
-    letter-spacing:2px;
-  }
-  .logo .accent { color:var(--p1); }
-  .tagline {
-    font-size:11px;
-    color:var(--muted);
-    letter-spacing:1px;
-    margin-top:6px;
-  }
+  .logo .accent{color:var(--p1)}
+  .tagline{font-size:11px;color:var(--muted);letter-spacing:1px;margin-top:6px}
 
-  /* ===== SETUP ===== */
-  .setup-wrap {
-    max-width:440px;
-    margin:30px auto;
+  .setup-wrap{max-width:440px;margin:30px auto}
+  .card{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;padding:28px;margin-bottom:14px;
   }
-  .card {
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:12px;
-    padding:28px;
-    margin-bottom:14px;
+  .card-title{
+    font-family:'Press Start 2P',monospace;font-size:10px;
+    color:var(--gold);margin-bottom:18px;letter-spacing:1px;text-align:center;
   }
-  .card-title {
-    font-family:'Press Start 2P', monospace;
-    font-size:10px;
-    color:var(--gold);
-    margin-bottom:18px;
-    letter-spacing:1px;
-    text-align:center;
+  .field{margin-bottom:14px}
+  .field label{
+    display:block;font-size:11px;color:var(--muted);margin-bottom:6px;
+    font-weight:600;text-transform:uppercase;letter-spacing:1px;
   }
-  .field { margin-bottom:14px; }
-  .field label {
-    display:block;
-    font-size:11px;
-    color:var(--muted);
-    margin-bottom:6px;
-    font-weight:600;
-    text-transform:uppercase;
-    letter-spacing:1px;
+  .field input{
+    width:100%;padding:12px 14px;border:2px solid var(--border);
+    border-radius:8px;background:#111122;color:#fff;
+    font-family:'Inter',sans-serif;font-size:15px;font-weight:600;
+    text-align:center;letter-spacing:1px;transition:border-color .2s;
   }
-  .field input {
-    width:100%;
-    padding:12px 14px;
-    border:2px solid var(--border);
-    border-radius:8px;
-    background:#111122;
-    color:#fff;
-    font-family:'Inter', sans-serif;
-    font-size:15px;
-    font-weight:600;
-    text-align:center;
-    letter-spacing:1px;
-    transition: border-color .2s;
-  }
-  .field input:focus {
-    outline:none;
-    border-color:var(--gold);
-  }
-  .field input::placeholder { color:#3a3a5a; }
+  .field input:focus{outline:none;border-color:var(--gold)}
+  .field input::placeholder{color:#3a3a5a}
 
-  .btn {
-    font-family:'Inter', sans-serif;
-    font-weight:700;
-    font-size:13px;
-    padding:13px 20px;
-    border:2px solid;
-    border-radius:8px;
-    cursor:pointer;
-    transition: all .15s;
-    letter-spacing:.5px;
-    text-transform:uppercase;
-    width:100%;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    gap:8px;
+  .btn{
+    font-family:'Inter',sans-serif;font-weight:700;font-size:13px;
+    padding:13px 20px;border:2px solid;border-radius:8px;cursor:pointer;
+    transition:all .15s;letter-spacing:.5px;text-transform:uppercase;
+    width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
   }
-  .btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,.4); }
-  .btn:active { transform:translateY(0); }
+  .btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 
-  .btn-green {
-    background: linear-gradient(135deg, #166534, #15803d);
-    color:var(--p1); border-color:var(--p1dim);
+  .btn-green{
+    background:linear-gradient(135deg,#166534,#15803d);
+    color:var(--p1);border-color:var(--p1dim);
   }
-  .btn-green:hover { background:linear-gradient(135deg, #15803d, #22c55e); color:#fff; }
+  .btn-green:hover:not(:disabled){background:linear-gradient(135deg,#15803d,#22c55e);color:#fff}
 
-  .btn-blue {
-    background: linear-gradient(135deg, #1e3a5f, #1d4ed8);
-    color:var(--p2); border-color:var(--p2dim);
+  .btn-blue{
+    background:linear-gradient(135deg,#1e3a5f,#1d4ed8);
+    color:var(--p2);border-color:var(--p2dim);
   }
-  .btn-blue:hover { background:linear-gradient(135deg, #1d4ed8, #3b82f6); color:#fff; }
+  .btn-blue:hover:not(:disabled){background:linear-gradient(135deg,#1d4ed8,#3b82f6);color:#fff}
 
-  .btn-gold {
-    background: linear-gradient(135deg, #78350f, #92400e);
-    color:var(--gold); border-color:var(--golddim);
+  .btn-gold{
+    background:linear-gradient(135deg,#78350f,#92400e);
+    color:var(--gold);border-color:var(--golddim);
   }
-  .btn-gold:hover { background:linear-gradient(135deg, #92400e, #b45309); color:#fff; }
+  .btn-gold:hover:not(:disabled){background:linear-gradient(135deg,#92400e,#b45309);color:#fff}
 
-  .btn-sm {
-    width:auto; padding:8px 14px; font-size:10px;
+  .btn-sm{width:auto;padding:8px 14px;font-size:10px}
+
+  .divider{
+    text-align:center;color:#3a3a5a;font-size:11px;
+    font-weight:700;margin:18px 0;letter-spacing:3px;
   }
 
-  .divider {
-    text-align:center;
-    color:#3a3a5a;
-    font-size:11px;
-    font-weight:700;
-    margin:18px 0;
-    letter-spacing:3px;
+  .room-code-big{
+    font-family:'Press Start 2P',monospace;font-size:28px;
+    color:var(--gold);text-align:center;letter-spacing:8px;
+    text-shadow:0 0 30px rgba(251,191,36,.3);margin:12px 0;
+  }
+  .hint{text-align:center;font-size:10px;color:var(--muted);margin-top:8px}
+  .pulse{animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .error-msg{
+    background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);
+    border-radius:8px;padding:12px;margin-top:12px;text-align:center;
+    font-size:11px;color:#f87171;
   }
 
-  .room-code-big {
-    font-family:'Press Start 2P', monospace;
-    font-size:28px;
-    color:var(--gold);
-    text-align:center;
-    letter-spacing:8px;
-    text-shadow: 0 0 30px rgba(251,191,36,0.3);
-    margin:12px 0;
+  /* GAME */
+  .room-bar{
+    background:var(--panel);border:1px solid var(--border);border-radius:10px;
+    padding:12px 20px;display:flex;align-items:center;justify-content:space-between;
+    flex-wrap:wrap;gap:10px;margin-bottom:18px;
   }
-  .hint {
-    text-align:center;
-    font-size:10px;
-    color:var(--muted);
-    margin-top:8px;
+  .room-bar-left{display:flex;align-items:center;gap:12px}
+  .room-label{font-size:10px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+  .room-code-sm{font-family:'Press Start 2P',monospace;font-size:13px;color:var(--gold);letter-spacing:3px}
+  .room-bar-right{display:flex;align-items:center;gap:10px}
+  .online-dot{
+    width:8px;height:8px;border-radius:50%;display:inline-block;
   }
-  .pulse {
-    animation: pulse 2s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    0%,100%{ opacity:1; }
-    50%{ opacity:.4; }
-  }
+  .online-dot.on{background:var(--p1);box-shadow:0 0 8px var(--p1)}
+  .online-dot.off{background:#f87171;box-shadow:0 0 8px #f87171}
+  .online-text{font-size:10px;font-weight:600}
+  .online-text.on{color:var(--p1)}
+  .online-text.off{color:#f87171}
 
-  /* ===== GAME ===== */
-  .room-bar {
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:12px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:10px;
-    margin-bottom:18px;
+  .mode-tag{
+    font-size:8px;padding:3px 8px;border-radius:4px;font-weight:700;
+    letter-spacing:1px;text-transform:uppercase;
   }
-  .room-bar-left {
-    display:flex; align-items:center; gap:12px;
-  }
-  .room-label {
-    font-size:10px; color:var(--muted); font-weight:700;
-    text-transform:uppercase; letter-spacing:1px;
-  }
-  .room-code-sm {
-    font-family:'Press Start 2P', monospace;
-    font-size:13px; color:var(--gold); letter-spacing:3px;
-  }
-  .room-bar-right {
-    display:flex; align-items:center; gap:10px;
-  }
-  .online-dot {
-    width:8px; height:8px; border-radius:50%;
-    background:var(--p1); display:inline-block;
-    box-shadow: 0 0 8px var(--p1);
-  }
-  .online-text {
-    font-size:10px; color:var(--p1); font-weight:600;
-  }
+  .mode-tag.online-mode{background:rgba(74,222,128,.1);color:var(--p1);border:1px solid rgba(74,222,128,.2)}
+  .mode-tag.offline-mode{background:rgba(251,191,36,.1);color:var(--gold);border:1px solid rgba(251,191,36,.2)}
 
-  /* GRID */
-  .grid {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:16px;
-  }
-  @media(max-width:750px){
-    .grid { grid-template-columns:1fr; }
-  }
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:750px){.grid{grid-template-columns:1fr}}
 
-  .col {
-    background:var(--panel);
-    border:1px solid var(--border);
-    border-radius:12px;
-    overflow:hidden;
-    display:flex;
-    flex-direction:column;
+  .col{
+    background:var(--panel);border:1px solid var(--border);
+    border-radius:12px;overflow:hidden;display:flex;flex-direction:column;
   }
-  .col.p1 { border-color: rgba(74,222,128,0.2); }
-  .col.p2 { border-color: rgba(96,165,250,0.2); }
+  .col.p1{border-color:rgba(74,222,128,.2)}
+  .col.p2{border-color:rgba(96,165,250,.2)}
 
-  .col-head {
-    padding:16px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    flex-wrap:wrap;
-    gap:8px;
+  .col-head{
+    padding:16px 20px;display:flex;align-items:center;
+    justify-content:space-between;flex-wrap:wrap;gap:8px;
   }
-  .p1 .col-head { background:var(--p1bg); border-bottom:1px solid rgba(74,222,128,0.1); }
-  .p2 .col-head { background:var(--p2bg); border-bottom:1px solid rgba(96,165,250,0.1); }
+  .p1 .col-head{background:var(--p1bg);border-bottom:1px solid rgba(74,222,128,.1)}
+  .p2 .col-head{background:var(--p2bg);border-bottom:1px solid rgba(96,165,250,.1)}
 
-  .pname {
-    font-family:'Press Start 2P', monospace;
-    font-size:12px;
-    text-shadow: 0 2px 8px rgba(0,0,0,.5);
-  }
-  .p1 .pname { color:var(--p1); }
-  .p2 .pname { color:var(--p2); }
+  .pname{font-family:'Press Start 2P',monospace;font-size:12px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .p1 .pname{color:var(--p1)}
+  .p2 .pname{color:var(--p2)}
+  .pscore{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--gold)}
 
-  .pscore {
-    font-family:'Press Start 2P', monospace;
-    font-size:10px;
-    color:var(--gold);
+  .prog-wrap{padding:10px 20px}
+  .prog-bar{
+    width:100%;height:10px;background:#111122;
+    border-radius:5px;overflow:hidden;border:1px solid var(--border);
   }
+  .prog-fill{height:100%;border-radius:5px;transition:width .4s ease}
+  .p1 .prog-fill{background:linear-gradient(90deg,var(--p1dim),var(--p1))}
+  .p2 .prog-fill{background:linear-gradient(90deg,var(--p2dim),var(--p2))}
+  .prog-pct{text-align:center;font-size:9px;color:var(--muted);margin-top:4px;font-weight:700}
 
-  /* PROGRESS */
-  .prog-wrap { padding:10px 20px; }
-  .prog-bar {
-    width:100%; height:10px;
-    background:#111122;
-    border-radius:5px;
-    overflow:hidden;
-    border:1px solid var(--border);
-  }
-  .prog-fill {
-    height:100%;
-    border-radius:5px;
-    transition: width .4s ease;
-  }
-  .p1 .prog-fill { background:linear-gradient(90deg, var(--p1dim), var(--p1)); }
-  .p2 .prog-fill { background:linear-gradient(90deg, var(--p2dim), var(--p2)); }
-  .prog-pct {
-    text-align:center;
-    font-size:9px;
-    color:var(--muted);
-    margin-top:4px;
-    font-weight:700;
-  }
+  .items-scroll{flex:1;overflow-y:auto;max-height:65vh;padding:6px 0}
+  .items-scroll::-webkit-scrollbar{width:6px}
+  .items-scroll::-webkit-scrollbar-track{background:transparent}
+  .items-scroll::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
 
-  /* ITEMS LIST */
-  .items-scroll {
-    flex:1;
-    overflow-y:auto;
-    max-height:65vh;
-    padding:6px 0;
+  .cat{border-bottom:1px solid rgba(255,255,255,.03)}
+  .cat:last-child{border-bottom:none}
+  .cat-head{
+    padding:11px 20px;display:flex;align-items:center;justify-content:space-between;
+    cursor:pointer;user-select:none;transition:background .1s;
   }
-  .items-scroll::-webkit-scrollbar { width:6px; }
-  .items-scroll::-webkit-scrollbar-track { background:transparent; }
-  .items-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+  .cat-head:hover{background:rgba(255,255,255,.02)}
+  .cat-title{font-size:11px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:8px}
+  .cat-emoji{font-size:16px}
+  .cat-right{display:flex;align-items:center;gap:8px}
+  .cat-count{font-size:9px;color:var(--muted);font-weight:600}
+  .cat-arrow{font-size:8px;color:#555;transition:transform .2s}
+  .cat.open .cat-arrow{transform:rotate(90deg)}
+  .cat-body{display:none;padding:0 10px 10px}
+  .cat.open .cat-body{display:block}
 
-  /* CATEGORY */
-  .cat { border-bottom:1px solid rgba(255,255,255,.03); }
-  .cat:last-child { border-bottom:none; }
-  .cat-head {
-    padding:11px 20px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    cursor:pointer;
-    user-select:none;
-    transition:background .1s;
+  .ci{
+    display:flex;align-items:center;gap:12px;padding:8px 12px;
+    border-radius:6px;cursor:pointer;transition:background .1s;user-select:none;
   }
-  .cat-head:hover { background:rgba(255,255,255,.02); }
-  .cat-title {
-    font-size:11px;
-    font-weight:700;
-    color:var(--gold);
-    display:flex;
-    align-items:center;
-    gap:8px;
-  }
-  .cat-emoji { font-size:16px; }
-  .cat-right {
-    display:flex; align-items:center; gap:8px;
-  }
-  .cat-count {
-    font-size:9px;
-    color:var(--muted);
-    font-weight:600;
-  }
-  .cat-arrow {
-    font-size:8px;
-    color:#555;
-    transition:transform .2s;
-  }
-  .cat.open .cat-arrow { transform:rotate(90deg); }
-  .cat-body {
-    display:none;
-    padding:0 10px 10px;
-  }
-  .cat.open .cat-body { display:block; }
+  .ci:hover{background:rgba(255,255,255,.03)}
+  .ci.off{opacity:.45;cursor:default}
+  .ci.off:hover{background:transparent}
 
-  /* CHECK ITEM */
-  .ci {
-    display:flex;
-    align-items:center;
-    gap:12px;
-    padding:8px 12px;
-    border-radius:6px;
-    cursor:pointer;
-    transition: background .1s;
-    user-select:none;
+  .cb{
+    width:20px;height:20px;border:2px solid #444;border-radius:4px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+    background:#111122;transition:all .15s;font-size:12px;color:transparent;
   }
-  .ci:hover { background:rgba(255,255,255,.03); }
-  .ci.off {
-    opacity:.45;
-    cursor:default;
-  }
-  .ci.off:hover { background:transparent; }
+  .ci.done .cb{border-color:var(--check);background:var(--checkbg);color:var(--check)}
 
-  .cb {
-    width:20px; height:20px;
-    border:2px solid #444;
-    border-radius:4px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    flex-shrink:0;
-    background:#111122;
-    transition:all .15s;
-    font-size:12px;
-    color:transparent;
-  }
-  .ci.done .cb {
-    border-color:var(--check);
-    background:var(--checkbg);
-    color:var(--check);
-  }
+  .cl{font-size:12px;font-weight:500;line-height:1.3;transition:all .15s}
+  .ci.done .cl{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(100,116,139,.5)}
 
-  .cl {
-    font-size:12px;
-    font-weight:500;
-    line-height:1.3;
-    transition:all .15s;
-  }
-  .ci.done .cl {
-    color:var(--muted);
-    text-decoration:line-through;
-    text-decoration-color: rgba(100,116,139,.5);
-  }
-
-  /* TOAST */
-  .toast-box {
-    position:fixed;
-    bottom:24px;
-    left:50%;
+  .toast-box{
+    position:fixed;bottom:24px;left:50%;
     transform:translateX(-50%) translateY(80px);
-    background:var(--panel);
-    border:2px solid var(--p1);
-    padding:10px 22px;
-    border-radius:8px;
-    font-size:12px;
-    font-weight:700;
-    color:var(--p1);
-    z-index:999;
-    transition:transform .3s ease;
-    pointer-events:none;
-    white-space:nowrap;
-    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    background:var(--panel);border:2px solid var(--p1);
+    padding:10px 22px;border-radius:8px;font-size:12px;font-weight:700;
+    color:var(--p1);z-index:999;transition:transform .3s ease;
+    pointer-events:none;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.5);
   }
-  .toast-box.on {
-    transform:translateX(-50%) translateY(0);
+  .toast-box.on{transform:translateX(-50%) translateY(0)}
+
+  .confetti-container{position:fixed;inset:0;pointer-events:none;z-index:998;overflow:hidden}
+  .confetti-piece{
+    position:absolute;width:8px;height:8px;top:-10px;
+    animation:confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall{
+    0%{transform:translateY(0) rotate(0deg);opacity:1}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:0}
   }
 
-  .hidden { display:none!important; }
+  .hidden{display:none!important}
 
-  /* Confetti container */
-  .confetti-container {
-    position:fixed; inset:0;
-    pointer-events:none; z-index:998;
-    overflow:hidden;
+  .loading-spinner{
+    display:inline-block;width:14px;height:14px;
+    border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);
+    border-radius:50%;animation:spin .6s linear infinite;
   }
-  .confetti-piece {
-    position:absolute;
-    width:8px; height:8px;
-    top:-10px;
-    animation: confetti-fall linear forwards;
-  }
-  @keyframes confetti-fall {
-    0% { transform: translateY(0) rotate(0deg); opacity:1; }
-    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
-  }
+  @keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -466,30 +260,32 @@
         <label>Your Username</label>
         <input id="nameIn" placeholder="Enter your name..." maxlength="16" autocomplete="off" spellcheck="false"/>
       </div>
-      <button class="btn btn-green" onclick="doCreate()">
+      <button class="btn btn-green" id="createBtn" onclick="doCreate()">
         <span>⚔️</span> Create Room
       </button>
       <div class="divider">— OR —</div>
       <div class="field">
         <label>Room Code</label>
-        <input id="codeIn" placeholder="XXXXX" maxlength="5" style="text-transform:uppercase; font-family:'Press Start 2P',monospace; font-size:18px; letter-spacing:6px;" autocomplete="off" spellcheck="false"/>
+        <input id="codeIn" placeholder="XXXXX" maxlength="5" style="text-transform:uppercase;font-family:'Press Start 2P',monospace;font-size:18px;letter-spacing:6px;" autocomplete="off" spellcheck="false"/>
       </div>
-      <button class="btn btn-blue" onclick="doJoin()">
+      <button class="btn btn-blue" id="joinBtn" onclick="doJoin()">
         <span>🎮</span> Join Room
       </button>
+      <div id="setupError" class="error-msg hidden"></div>
     </div>
   </div>
 
   <!-- WAITING -->
   <div id="waiting" class="setup-wrap hidden">
-    <div class="card" style="text-align:center;">
+    <div class="card" style="text-align:center">
       <div class="card-title">📡 Room Created!</div>
-      <p style="font-size:11px; color:var(--muted); margin-bottom:12px;">Share this code with your friend:</p>
+      <p style="font-size:11px;color:var(--muted);margin-bottom:12px;">Share this code with your friend:</p>
       <div class="room-code-big" id="waitCode">-----</div>
-      <button class="btn btn-gold btn-sm" onclick="copyLink()" style="margin:14px auto 0; width:auto;">
-        📋 Copy Invite Link
+      <button class="btn btn-gold btn-sm" onclick="copyLink()" style="margin:14px auto 0;width:auto">📋 Copy Invite Link</button>
+      <p class="hint pulse" style="margin-top:16px;color:var(--gold)" id="waitMsg">⏳ Waiting for Player 2 to join...</p>
+      <button class="btn btn-green btn-sm" onclick="skipToGame()" style="margin:14px auto 0;width:auto;font-size:8px;opacity:.6">
+        or start solo for now →
       </button>
-      <p class="hint pulse" style="margin-top:16px; color:var(--gold);">⏳ Waiting for Player 2 to join...</p>
     </div>
   </div>
 
@@ -500,10 +296,11 @@
         <span class="room-label">Room</span>
         <span class="room-code-sm" id="barCode">-----</span>
         <button class="btn btn-gold btn-sm" onclick="copyLink()">📋</button>
+        <span class="mode-tag" id="modeTag">ONLINE</span>
       </div>
-      <div class="room-bar-right" id="connStatus">
-        <span class="online-dot"></span>
-        <span class="online-text">Connected</span>
+      <div class="room-bar-right" id="connBox">
+        <span class="online-dot on" id="connDot"></span>
+        <span class="online-text on" id="connText">Connected</span>
       </div>
     </div>
     <div class="grid">
@@ -518,90 +315,45 @@
 
 <script>
 // ============================================
-// FIREBASE CONFIG (Public demo instance)
-// Using a public realtime DB for sync
-// ============================================
-firebase.initializeApp({
-  apiKey: "AIzaSyBVSy3C9mRI1oksBxOEbgGMLqOOPyFE3Os",
-  authDomain: "mc-checker-live.firebaseapp.com",
-  databaseURL: "https://mc-checker-live-default-rtdb.firebaseio.com",
-  projectId: "mc-checker-live"
-});
-const db = firebase.database();
-
-// ============================================
 // CHECKLIST DATA
 // ============================================
 const LIST = [
-  { cat:"🐉 Boss Drops & Rare Items", emoji:"🐉", items:[
-    "Dragon Egg",
-    "Nether Star",
-    "Enchanted Golden Apple"
+  { cat:"Boss Drops & Rare Items", emoji:"🐉", items:[
+    "Dragon Egg","Nether Star","Enchanted Golden Apple"
   ]},
-  { cat:"🛡️ Armor Sets", emoji:"🛡️", items:[
-    "Full Iron Armor",
-    "Full Diamond Armor",
-    "Full Netherite Armor"
+  { cat:"Armor Sets", emoji:"🛡️", items:[
+    "Full Iron Armor","Full Diamond Armor","Full Netherite Armor"
   ]},
-  { cat:"⚔️ Weapons & Tools", emoji:"⚔️", items:[
-    "Trident",
-    "Enchanting Table",
-    "Spyglass",
-    "Clock",
-    "Name Tag",
-    "Saddle"
+  { cat:"Weapons & Tools", emoji:"⚔️", items:[
+    "Trident","Enchanting Table","Spyglass","Clock","Name Tag","Saddle"
   ]},
-  { cat:"🏗️ Structures & Builds", emoji:"🏗️", items:[
-    "Beacon",
-    "Full Beacon (All Layers)",
-    "Shulker Box"
+  { cat:"Structures & Builds", emoji:"🏗️", items:[
+    "Beacon","Full Beacon (All Layers)","Shulker Box"
   ]},
-  { cat:"✈️ Exploration Loot", emoji:"✈️", items:[
-    "Elytra",
-    "Totem of Undying",
-    "Woodland Mansion Map",
-    "Silence Armor Trim",
-    "Sniffer Egg",
-    "Turtle Scute"
+  { cat:"Exploration Loot", emoji:"✈️", items:[
+    "Elytra","Totem of Undying","Woodland Mansion Map",
+    "Silence Armor Trim","Sniffer Egg","Turtle Scute"
   ]},
-  { cat:"🎵 Music Discs", emoji:"🎵", items:[
-    "Pigstep Disc",
-    "Music Disc - 13",
-    "Music Disc - Cat",
-    "Music Disc - Blocks",
-    "Music Disc - Chirp",
-    "Music Disc - Far",
-    "Music Disc - Mall",
-    "Music Disc - Mellohi",
-    "Music Disc - Stal",
-    "Music Disc - Strad",
-    "Music Disc - Ward",
-    "Music Disc - Wait",
-    "Music Disc - otherside",
-    "Music Disc - 5",
-    "Music Disc - Relic"
+  { cat:"Music Discs", emoji:"🎵", items:[
+    "Pigstep","Music Disc - 13","Music Disc - Cat","Music Disc - Blocks",
+    "Music Disc - Chirp","Music Disc - Far","Music Disc - Mall",
+    "Music Disc - Mellohi","Music Disc - Stal","Music Disc - Strad",
+    "Music Disc - Ward","Music Disc - Wait","Music Disc - otherside",
+    "Music Disc - 5","Music Disc - Relic"
   ]},
-  { cat:"💀 Mob Heads", emoji:"💀", items:[
-    "Skeleton Skull",
-    "Wither Skeleton Skull",
-    "Zombie Head",
-    "Creeper Head",
-    "Piglin Head",
-    "Dragon Head"
+  { cat:"Mob Heads", emoji:"💀", items:[
+    "Skeleton Skull","Wither Skeleton Skull","Zombie Head",
+    "Creeper Head","Piglin Head","Dragon Head"
   ]},
-  { cat:"🐾 Pets & Mobs", emoji:"🐾", items:[
-    "Blue Axolotl",
-    "3 Tamed Horses",
-    "Panda",
-    "Charged Creeper (Pet)"
+  { cat:"Pets & Mobs", emoji:"🐾", items:[
+    "Blue Axolotl","3 Tamed Horses","Panda","Charged Creeper (Pet)"
   ]},
-  { cat:"💎 Valuables", emoji:"💎", items:[
-    "Golden Apple",
-    "Stack of Diamonds (64)"
+  { cat:"Valuables", emoji:"💎", items:[
+    "Golden Apple","Stack of Diamonds (64)"
   ]}
 ];
 
-const TOTAL_ITEMS = LIST.reduce((s,c) => s + c.items.length, 0);
+const TOTAL = LIST.reduce((s,c) => s + c.items.length, 0);
 
 // ============================================
 // STATE
@@ -609,118 +361,371 @@ const TOTAL_ITEMS = LIST.reduce((s,c) => s + c.items.length, 0);
 let room = null;
 let me = null; // 1 or 2
 let myName = '';
+let isOnline = false;
+let firebaseReady = false;
 let ref = null;
-let state = null;
+let state = {
+  p1name: 'Player 1',
+  p2name: 'Player 2',
+  p1checks: {},
+  p2checks: {}
+};
 
 // ============================================
-// ROOM
+// FIREBASE SETUP — dynamically loaded
 // ============================================
-function rid() {
+function loadFirebase() {
+  return new Promise((resolve, reject) => {
+    // Check if already loaded
+    if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
+      resolve(true);
+      return;
+    }
+
+    const script1 = document.createElement('script');
+    script1.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js';
+    script1.onload = () => {
+      const script2 = document.createElement('script');
+      script2.src = 'https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js';
+      script2.onload = () => {
+        try {
+          firebase.initializeApp({
+            databaseURL: "https://mc-checker-274fc-default-rtdb.firebaseio.com"
+          });
+          firebaseReady = true;
+          resolve(true);
+        } catch(e) {
+          reject(e);
+        }
+      };
+      script2.onerror = () => reject(new Error('Failed to load Firebase DB'));
+      document.head.appendChild(script2);
+    };
+    script1.onerror = () => reject(new Error('Failed to load Firebase'));
+    document.head.appendChild(script1);
+  });
+}
+
+// ============================================
+// SYNC ENGINE — WebSocket via BroadcastChannel + localStorage + Firebase
+// ============================================
+let bc = null;
+
+function initLocalSync() {
+  // BroadcastChannel for same-browser tabs
+  try {
+    bc = new BroadcastChannel('mc-' + room);
+    bc.onmessage = e => {
+      if (e.data && e.data.type === 'sync') {
+        state = e.data.state;
+        render();
+      }
+    };
+  } catch(e) {}
+
+  // localStorage cross-tab
+  window.addEventListener('storage', e => {
+    if (e.key === 'mc-' + room && e.newValue) {
+      try {
+        state = JSON.parse(e.newValue);
+        render();
+      } catch(er) {}
+    }
+  });
+}
+
+function broadcastLocal() {
+  try {
+    localStorage.setItem('mc-' + room, JSON.stringify(state));
+  } catch(e) {}
+  try {
+    if (bc) bc.postMessage({ type: 'sync', state });
+  } catch(e) {}
+}
+
+function loadLocal() {
+  try {
+    const raw = localStorage.getItem('mc-' + room);
+    if (raw) {
+      state = JSON.parse(raw);
+      return true;
+    }
+  } catch(e) {}
+  return false;
+}
+
+// ============================================
+// FIREBASE SYNC
+// ============================================
+function initFirebaseSync() {
+  if (!firebaseReady) return;
+  try {
+    ref = firebase.database().ref('rooms/' + room);
+    ref.on('value', snap => {
+      if (!snap.exists()) return;
+      const d = snap.val();
+      state.p1name = d.p1name || state.p1name;
+      state.p2name = d.p2name || state.p2name;
+      state.p1checks = d.p1checks || {};
+      state.p2checks = d.p2checks || {};
+      broadcastLocal();
+      render();
+
+      // Check if p2 joined while on waiting screen
+      if (me === 1 && state.p2name && state.p2name !== 'Player 2' && state.p2name !== '') {
+        if (!document.getElementById('waiting').classList.contains('hidden')) {
+          showScreen('game');
+          toast(state.p2name + ' joined! 🎉');
+          spawnConfetti();
+        }
+      }
+    }, err => {
+      console.warn('Firebase read error:', err);
+      setConnStatus(false);
+    });
+
+    // Connection state
+    firebase.database().ref('.info/connected').on('value', snap => {
+      isOnline = snap.val() === true;
+      setConnStatus(isOnline);
+    });
+  } catch(e) {
+    console.warn('Firebase sync error:', e);
+    setConnStatus(false);
+  }
+}
+
+function firebasePush() {
+  if (!firebaseReady || !ref) return;
+  try {
+    ref.update({
+      p1name: state.p1name,
+      p2name: state.p2name,
+      p1checks: state.p1checks || {},
+      p2checks: state.p2checks || {}
+    });
+  } catch(e) {
+    console.warn('Firebase push error:', e);
+  }
+}
+
+function setConnStatus(online) {
+  const dot = document.getElementById('connDot');
+  const txt = document.getElementById('connText');
+  const tag = document.getElementById('modeTag');
+
+  if (!dot || !txt || !tag) return;
+
+  if (online) {
+    dot.className = 'online-dot on';
+    txt.className = 'online-text on';
+    txt.textContent = 'Synced Live';
+    tag.className = 'mode-tag online-mode';
+    tag.textContent = '🟢 ONLINE';
+  } else {
+    dot.className = 'online-dot off';
+    txt.className = 'online-text off';
+    txt.textContent = 'Local Only';
+    tag.className = 'mode-tag offline-mode';
+    tag.textContent = '🟡 LOCAL';
+  }
+}
+
+// ============================================
+// ROOM ACTIONS
+// ============================================
+function genCode() {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let r = '';
-  for(let i=0;i<5;i++) r += c[Math.floor(Math.random()*c.length)];
+  for (let i = 0; i < 5; i++) r += c[Math.floor(Math.random() * c.length)];
   return r;
 }
 
-function doCreate() {
-  myName = document.getElementById('nameIn').value.trim();
-  if(!myName){ toast('Enter your name!'); return; }
-  room = rid();
-  me = 1;
-  ref = db.ref('rooms/' + room);
+async function doCreate() {
+  const btn = document.getElementById('createBtn');
+  const errDiv = document.getElementById('setupError');
+  errDiv.classList.add('hidden');
 
-  const init = {
+  myName = document.getElementById('nameIn').value.trim();
+  if (!myName) {
+    showError('Please enter your name!');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Creating...';
+
+  room = genCode();
+  me = 1;
+  state = {
     p1name: myName,
     p2name: '',
     p1checks: {},
-    p2checks: {},
-    created: Date.now()
+    p2checks: {}
   };
 
-  ref.set(init).then(() => {
-    document.getElementById('waitCode').textContent = room;
-    show('waiting');
-    listen();
-  }).catch(e => {
-    toast('Error creating room: ' + e.message);
-  });
+  // Try Firebase first
+  let fbOk = false;
+  try {
+    await loadFirebase();
+    ref = firebase.database().ref('rooms/' + room);
+    await ref.set({
+      p1name: myName,
+      p2name: '',
+      p1checks: {},
+      p2checks: {},
+      created: Date.now()
+    });
+    fbOk = true;
+    isOnline = true;
+  } catch(e) {
+    console.warn('Firebase create failed, using local mode:', e);
+    fbOk = false;
+    isOnline = false;
+  }
+
+  // Always save locally too
+  broadcastLocal();
+  initLocalSync();
+
+  if (fbOk) {
+    initFirebaseSync();
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>⚔️</span> Create Room';
+
+  document.getElementById('waitCode').textContent = room;
+  showScreen('waiting');
+  toast('Room ' + room + ' created! ✅');
+
+  if (!fbOk) {
+    document.getElementById('waitMsg').textContent = '⚠️ Offline mode — share screen or use same browser tabs';
+    document.getElementById('waitMsg').classList.remove('pulse');
+    document.getElementById('waitMsg').style.color = '#fbbf24';
+  }
 }
 
-function doJoin() {
+async function doJoin() {
+  const btn = document.getElementById('joinBtn');
+  const errDiv = document.getElementById('setupError');
+  errDiv.classList.add('hidden');
+
   myName = document.getElementById('nameIn').value.trim();
-  if(!myName){ toast('Enter your name!'); return; }
+  if (!myName) {
+    showError('Please enter your name!');
+    return;
+  }
+
   const code = document.getElementById('codeIn').value.trim().toUpperCase();
-  if(!code || code.length < 4){ toast('Enter a valid room code!'); return; }
+  if (!code || code.length < 4) {
+    showError('Enter a valid room code!');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="loading-spinner"></span> Joining...';
 
   room = code;
-  ref = db.ref('rooms/' + room);
+  me = 2;
 
-  ref.once('value').then(snap => {
-    if(!snap.exists()){
-      toast('Room not found! Check the code.');
-      return;
-    }
-    const d = snap.val();
-    if(d.p2name && d.p2name.length > 0){
-      // Room full, maybe reconnecting as p2
-      me = 2;
+  // Try Firebase first
+  let fbOk = false;
+  try {
+    await loadFirebase();
+    ref = firebase.database().ref('rooms/' + room);
+    const snap = await ref.once('value');
+
+    if (snap.exists()) {
+      const d = snap.val();
+      state.p1name = d.p1name || 'Player 1';
+      state.p1checks = d.p1checks || {};
+      state.p2checks = d.p2checks || {};
+      state.p2name = myName;
+      await ref.update({ p2name: myName });
+      fbOk = true;
+      isOnline = true;
     } else {
-      me = 2;
-      ref.update({ p2name: myName });
+      // Room doesn't exist in Firebase, check local
+      if (!loadLocal()) {
+        // No room anywhere — create fresh
+        state = {
+          p1name: 'Player 1',
+          p2name: myName,
+          p1checks: {},
+          p2checks: {}
+        };
+      } else {
+        state.p2name = myName;
+      }
+      fbOk = false;
     }
-    show('game');
-    listen();
-    toast('Joined room ' + room + '!');
-  }).catch(e => {
-    toast('Error: ' + e.message);
-  });
+  } catch(e) {
+    console.warn('Firebase join failed:', e);
+    // Try local
+    if (!loadLocal()) {
+      state = {
+        p1name: 'Player 1',
+        p2name: myName,
+        p1checks: {},
+        p2checks: {}
+      };
+    } else {
+      state.p2name = myName;
+    }
+    fbOk = false;
+    isOnline = false;
+  }
+
+  broadcastLocal();
+  initLocalSync();
+
+  if (fbOk) {
+    initFirebaseSync();
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>🎮</span> Join Room';
+
+  showScreen('game');
+  setConnStatus(isOnline);
+  render();
+  toast('Joined room ' + room + '! 🎮');
+  if (!fbOk) {
+    toast('⚠️ Local mode — Firebase unavailable');
+  }
 }
 
-// ============================================
-// FIREBASE LISTENER
-// ============================================
-function listen() {
-  ref.on('value', snap => {
-    if(!snap.exists()) return;
-    state = snap.val();
+function skipToGame() {
+  showScreen('game');
+  setConnStatus(isOnline);
+  render();
+}
 
-    // If waiting and p2 joined, go to game
-    if(me === 1 && state.p2name && !document.getElementById('game').classList.contains('hidden') === false){
-      show('game');
-      toast(state.p2name + ' joined!');
-      spawnConfetti();
-    }
-
-    // Check if p2 joined while on waiting screen
-    if(me === 1 && state.p2name && document.getElementById('waiting').classList.contains('hidden') === false){
-      show('game');
-      toast(state.p2name + ' joined!');
-      spawnConfetti();
-    }
-
-    render();
-  });
+function showError(msg) {
+  const errDiv = document.getElementById('setupError');
+  errDiv.textContent = msg;
+  errDiv.classList.remove('hidden');
 }
 
 // ============================================
 // RENDER
 // ============================================
 function render() {
-  if(!state) return;
-
+  if (!room) return;
   document.getElementById('barCode').textContent = room;
-
   renderCol(1, state.p1name || 'Player 1', state.p1checks || {});
   renderCol(2, state.p2name || 'Player 2', state.p2checks || {});
 }
 
 function renderCol(pn, name, checks) {
   const col = document.getElementById('col' + pn);
-  const isMine = (pn === me);
+  if (!col) return;
+  const isMine = pn === me;
   const count = Object.values(checks).filter(Boolean).length;
-  const pct = TOTAL_ITEMS > 0 ? Math.round((count / TOTAL_ITEMS) * 100) : 0;
+  const pct = TOTAL > 0 ? Math.round((count / TOTAL) * 100) : 0;
 
-  // Remember which categories are open
+  // Remember open categories
   const openCats = new Set();
   col.querySelectorAll('.cat.open').forEach(el => openCats.add(el.dataset.cat));
 
@@ -728,8 +733,8 @@ function renderCol(pn, name, checks) {
 
   // Header
   h += `<div class="col-head">`;
-  h += `<span class="pname">${esc(name)}${isMine ? ' (You)' : ''}</span>`;
-  h += `<span class="pscore">${count}/${TOTAL_ITEMS}</span>`;
+  h += `<span class="pname">${esc(name || (pn===1?'Player 1':'Player 2'))}${isMine ? ' (You)' : ''}</span>`;
+  h += `<span class="pscore">${count}/${TOTAL}</span>`;
   h += `</div>`;
 
   // Progress
@@ -743,12 +748,13 @@ function renderCol(pn, name, checks) {
 
   LIST.forEach(cat => {
     const catKey = cat.cat;
-    const catChecked = cat.items.filter(i => checks[sanitize(i)]).length;
+    const catChecked = cat.items.filter(i => checks[san(i)]).length;
     const isOpen = openCats.has(catKey);
+    const allDone = catChecked === cat.items.length;
 
     h += `<div class="cat ${isOpen ? 'open' : ''}" data-cat="${esc(catKey)}">`;
     h += `<div class="cat-head" onclick="togCat(this)">`;
-    h += `<span class="cat-title"><span class="cat-emoji">${cat.emoji}</span>${catKey.replace(/^[^\s]+\s/,'')}</span>`;
+    h += `<span class="cat-title"><span class="cat-emoji">${cat.emoji}</span>${catKey}${allDone ? ' ✅' : ''}</span>`;
     h += `<span class="cat-right">`;
     h += `<span class="cat-count">${catChecked}/${cat.items.length}</span>`;
     h += `<span class="cat-arrow">▶</span>`;
@@ -756,12 +762,11 @@ function renderCol(pn, name, checks) {
     h += `<div class="cat-body">`;
 
     cat.items.forEach(item => {
-      const key = sanitize(item);
+      const key = san(item);
       const done = checks[key] ? true : false;
-      const cls = done ? 'done' : '';
       const off = isMine ? '' : 'off';
 
-      h += `<div class="ci ${cls} ${off}" onclick="${isMine ? `tog(${pn},'${key}',${!done})` : ''}">`;
+      h += `<div class="ci ${done?'done':''} ${off}" data-key="${key}" data-pn="${pn}" onclick="${isMine ? `tog(${pn},'${key}')` : ''}">`;
       h += `<div class="cb">${done ? '✦' : ''}</div>`;
       h += `<span class="cl">${item}</span>`;
       h += `</div>`;
@@ -771,20 +776,47 @@ function renderCol(pn, name, checks) {
   });
 
   h += `</div>`;
-
   col.innerHTML = h;
 }
 
 // ============================================
 // ACTIONS
 // ============================================
-function tog(pn, key, val) {
-  if(pn !== me) return;
-  const path = `rooms/${room}/p${pn}checks/${key}`;
-  if(val){
-    db.ref(path).set(true);
+function tog(pn, key) {
+  if (pn !== me) return;
+
+  const checksKey = pn === 1 ? 'p1checks' : 'p2checks';
+  if (!state[checksKey]) state[checksKey] = {};
+
+  const wasChecked = state[checksKey][key];
+  if (wasChecked) {
+    delete state[checksKey][key];
   } else {
-    db.ref(path).remove();
+    state[checksKey][key] = true;
+  }
+
+  // Optimistic UI update
+  render();
+  broadcastLocal();
+  firebasePush();
+
+  if (!wasChecked) {
+    // Find item name
+    for (const cat of LIST) {
+      for (const item of cat.items) {
+        if (san(item) === key) {
+          toast('✓ ' + item);
+          break;
+        }
+      }
+    }
+
+    // Check if all done
+    const count = Object.values(state[checksKey]).filter(Boolean).length;
+    if (count === TOTAL) {
+      toast('🏆 ALL ITEMS COMPLETE!! 🏆');
+      spawnConfetti();
+    }
   }
 }
 
@@ -792,7 +824,7 @@ function togCat(el) {
   el.parentElement.classList.toggle('open');
 }
 
-function sanitize(str) {
+function san(str) {
   return str.replace(/[^a-zA-Z0-9]/g, '_');
 }
 
@@ -805,17 +837,19 @@ function esc(str) {
 // ============================================
 // UI HELPERS
 // ============================================
-function show(id) {
+function showScreen(id) {
   ['setup','waiting','game'].forEach(s => {
     document.getElementById(s).classList.toggle('hidden', s !== id);
   });
 }
 
+let toastTimer = null;
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg;
   t.classList.add('on');
-  setTimeout(() => t.classList.remove('on'), 2800);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('on'), 2800);
 }
 
 function copyLink() {
@@ -823,21 +857,20 @@ function copyLink() {
   navigator.clipboard.writeText(url).then(() => {
     toast('📋 Invite link copied!');
   }).catch(() => {
-    // Fallback
     const ta = document.createElement('textarea');
     ta.value = url;
     document.body.appendChild(ta);
     ta.select();
     document.execCommand('copy');
     document.body.removeChild(ta);
-    toast('📋 Invite link copied!');
+    toast('📋 Link copied!');
   });
 }
 
 function spawnConfetti() {
   const container = document.getElementById('confetti');
   const colors = ['#4ade80','#60a5fa','#fbbf24','#f87171','#a78bfa','#fb923c','#34d399'];
-  for(let i = 0; i < 60; i++){
+  for (let i = 0; i < 60; i++) {
     const piece = document.createElement('div');
     piece.className = 'confetti-piece';
     piece.style.left = Math.random() * 100 + '%';
@@ -849,7 +882,7 @@ function spawnConfetti() {
     piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
     container.appendChild(piece);
   }
-  setTimeout(() => { container.innerHTML = ''; }, 6000);
+  setTimeout(() => container.innerHTML = '', 6000);
 }
 
 // ============================================
@@ -858,15 +891,32 @@ function spawnConfetti() {
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(location.search);
   const urlRoom = params.get('room');
-  if(urlRoom){
+  if (urlRoom) {
     document.getElementById('codeIn').value = urlRoom.toUpperCase();
   }
 
   document.getElementById('nameIn').addEventListener('keydown', e => {
-    if(e.key === 'Enter') doCreate();
+    if (e.key === 'Enter') {
+      const code = document.getElementById('codeIn').value.trim();
+      if (code.length >= 4) doJoin();
+      else doCreate();
+    }
   });
+
   document.getElementById('codeIn').addEventListener('keydown', e => {
-    if(e.key === 'Enter') doJoin();
+    if (e.key === 'Enter') doJoin();
+  });
+
+  // Force uppercase on code input
+  document.getElementById('codeIn').addEventListener('input', e => {
+    e.target.value = e.target.value.toUpperCase();
+  });
+
+  // Preload Firebase in background
+  loadFirebase().then(() => {
+    console.log('Firebase ready');
+  }).catch(e => {
+    console.warn('Firebase preload failed, will use local mode:', e);
   });
 });
 </script>
