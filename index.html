@@ -1,1 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MC Checker ⛏️</title>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
 
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #0f0f17;
+    --panel: #1a1a2e;
+    --panel2: #16162a;
+    --border: #2a2a4a;
+    --p1: #4ade80;
+    --p1dim: #22633e;
+    --p1bg: rgba(74,222,128,0.06);
+    --p2: #60a5fa;
+    --p2dim: #1e3a5f;
+    --p2bg: rgba(96,165,250,0.06);
+    --gold: #fbbf24;
+    --golddim: #78590e;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --check: #fbbf24;
+    --checkbg: rgba(251,191,36,0.1);
+    --danger: #f87171;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(74,222,128,0.03) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 0%, rgba(96,165,250,0.03) 0%, transparent 60%),
+      radial-gradient(ellipse at 50% 100%, rgba(251,191,36,0.02) 0%, transparent 50%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap { position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:16px; }
+
+  /* ===== HEADER ===== */
+  .top-bar {
+    text-align:center;
+    padding:28px 16px 20px;
+  }
+  .logo {
+    font-family:'Press Start 2P', monospace;
+    font-size:22px;
+    color:var(--gold);
+    text-shadow: 0 0 30px rgba(251,191,36,0.3);
+    margin-bottom:4px;
+    letter-spacing:2px;
+  }
+  .logo .accent { color:var(--p1); }
+  .tagline {
+    font-size:11px;
+    color:var(--muted);
+    letter-spacing:1px;
+    margin-top:6px;
+  }
+
+  /* ===== SETUP ===== */
+  .setup-wrap {
+    max-width:440px;
+    margin:30px auto;
+  }
+  .card {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:28px;
+    margin-bottom:14px;
+  }
+  .card-title {
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    color:var(--gold);
+    margin-bottom:18px;
+    letter-spacing:1px;
+    text-align:center;
+  }
+  .field { margin-bottom:14px; }
+  .field label {
+    display:block;
+    font-size:11px;
+    color:var(--muted);
+    margin-bottom:6px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:1px;
+  }
+  .field input {
+    width:100%;
+    padding:12px 14px;
+    border:2px solid var(--border);
+    border-radius:8px;
+    background:#111122;
+    color:#fff;
+    font-family:'Inter', sans-serif;
+    font-size:15px;
+    font-weight:600;
+    text-align:center;
+    letter-spacing:1px;
+    transition: border-color .2s;
+  }
+  .field input:focus {
+    outline:none;
+    border-color:var(--gold);
+  }
+  .field input::placeholder { color:#3a3a5a; }
+
+  .btn {
+    font-family:'Inter', sans-serif;
+    font-weight:700;
+    font-size:13px;
+    padding:13px 20px;
+    border:2px solid;
+    border-radius:8px;
+    cursor:pointer;
+    transition: all .15s;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+  }
+  .btn:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,0,0,.4); }
+  .btn:active { transform:translateY(0); }
+
+  .btn-green {
+    background: linear-gradient(135deg, #166534, #15803d);
+    color:var(--p1); border-color:var(--p1dim);
+  }
+  .btn-green:hover { background:linear-gradient(135deg, #15803d, #22c55e); color:#fff; }
+
+  .btn-blue {
+    background: linear-gradient(135deg, #1e3a5f, #1d4ed8);
+    color:var(--p2); border-color:var(--p2dim);
+  }
+  .btn-blue:hover { background:linear-gradient(135deg, #1d4ed8, #3b82f6); color:#fff; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #78350f, #92400e);
+    color:var(--gold); border-color:var(--golddim);
+  }
+  .btn-gold:hover { background:linear-gradient(135deg, #92400e, #b45309); color:#fff; }
+
+  .btn-sm {
+    width:auto; padding:8px 14px; font-size:10px;
+  }
+
+  .divider {
+    text-align:center;
+    color:#3a3a5a;
+    font-size:11px;
+    font-weight:700;
+    margin:18px 0;
+    letter-spacing:3px;
+  }
+
+  .room-code-big {
+    font-family:'Press Start 2P', monospace;
+    font-size:28px;
+    color:var(--gold);
+    text-align:center;
+    letter-spacing:8px;
+    text-shadow: 0 0 30px rgba(251,191,36,0.3);
+    margin:12px 0;
+  }
+  .hint {
+    text-align:center;
+    font-size:10px;
+    color:var(--muted);
+    margin-top:8px;
+  }
+  .pulse {
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100%{ opacity:1; }
+    50%{ opacity:.4; }
+  }
+
+  /* ===== GAME ===== */
+  .room-bar {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:18px;
+  }
+  .room-bar-left {
+    display:flex; align-items:center; gap:12px;
+  }
+  .room-label {
+    font-size:10px; color:var(--muted); font-weight:700;
+    text-transform:uppercase; letter-spacing:1px;
+  }
+  .room-code-sm {
+    font-family:'Press Start 2P', monospace;
+    font-size:13px; color:var(--gold); letter-spacing:3px;
+  }
+  .room-bar-right {
+    display:flex; align-items:center; gap:10px;
+  }
+  .online-dot {
+    width:8px; height:8px; border-radius:50%;
+    background:var(--p1); display:inline-block;
+    box-shadow: 0 0 8px var(--p1);
+  }
+  .online-text {
+    font-size:10px; color:var(--p1); font-weight:600;
+  }
+
+  /* GRID */
+  .grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media(max-width:750px){
+    .grid { grid-template-columns:1fr; }
+  }
+
+  .col {
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+  }
+  .col.p1 { border-color: rgba(74,222,128,0.2); }
+  .col.p2 { border-color: rgba(96,165,250,0.2); }
+
+  .col-head {
+    padding:16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .p1 .col-head { background:var(--p1bg); border-bottom:1px solid rgba(74,222,128,0.1); }
+  .p2 .col-head { background:var(--p2bg); border-bottom:1px solid rgba(96,165,250,0.1); }
+
+  .pname {
+    font-family:'Press Start 2P', monospace;
+    font-size:12px;
+    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+  }
+  .p1 .pname { color:var(--p1); }
+  .p2 .pname { color:var(--p2); }
+
+  .pscore {
+    font-family:'Press Start 2P', monospace;
+    font-size:10px;
+    color:var(--gold);
+  }
+
+  /* PROGRESS */
+  .prog-wrap { padding:10px 20px; }
+  .prog-bar {
+    width:100%; height:10px;
+    background:#111122;
+    border-radius:5px;
+    overflow:hidden;
+    border:1px solid var(--border);
+  }
+  .prog-fill {
+    height:100%;
+    border-radius:5px;
+    transition: width .4s ease;
+  }
+  .p1 .prog-fill { background:linear-gradient(90deg, var(--p1dim), var(--p1)); }
+  .p2 .prog-fill { background:linear-gradient(90deg, var(--p2dim), var(--p2)); }
+  .prog-pct {
+    text-align:center;
+    font-size:9px;
+    color:var(--muted);
+    margin-top:4px;
+    font-weight:700;
+  }
+
+  /* ITEMS LIST */
+  .items-scroll {
+    flex:1;
+    overflow-y:auto;
+    max-height:65vh;
+    padding:6px 0;
+  }
+  .items-scroll::-webkit-scrollbar { width:6px; }
+  .items-scroll::-webkit-scrollbar-track { background:transparent; }
+  .items-scroll::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+  /* CATEGORY */
+  .cat { border-bottom:1px solid rgba(255,255,255,.03); }
+  .cat:last-child { border-bottom:none; }
+  .cat-head {
+    padding:11px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    cursor:pointer;
+    user-select:none;
+    transition:background .1s;
+  }
+  .cat-head:hover { background:rgba(255,255,255,.02); }
+  .cat-title {
+    font-size:11px;
+    font-weight:700;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .cat-emoji { font-size:16px; }
+  .cat-right {
+    display:flex; align-items:center; gap:8px;
+  }
+  .cat-count {
+    font-size:9px;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .cat-arrow {
+    font-size:8px;
+    color:#555;
+    transition:transform .2s;
+  }
+  .cat.open .cat-arrow { transform:rotate(90deg); }
+  .cat-body {
+    display:none;
+    padding:0 10px 10px;
+  }
+  .cat.open .cat-body { display:block; }
+
+  /* CHECK ITEM */
+  .ci {
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 12px;
+    border-radius:6px;
+    cursor:pointer;
+    transition: background .1s;
+    user-select:none;
+  }
+  .ci:hover { background:rgba(255,255,255,.03); }
+  .ci.off {
+    opacity:.45;
+    cursor:default;
+  }
+  .ci.off:hover { background:transparent; }
+
+  .cb {
+    width:20px; height:20px;
+    border:2px solid #444;
+    border-radius:4px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+    background:#111122;
+    transition:all .15s;
+    font-size:12px;
+    color:transparent;
+  }
+  .ci.done .cb {
+    border-color:var(--check);
+    background:var(--checkbg);
+    color:var(--check);
+  }
+
+  .cl {
+    font-size:12px;
+    font-weight:500;
+    line-height:1.3;
+    transition:all .15s;
+  }
+  .ci.done .cl {
+    color:var(--muted);
+    text-decoration:line-through;
+    text-decoration-color: rgba(100,116,139,.5);
+  }
+
+  /* TOAST */
+  .toast-box {
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%) translateY(80px);
+    background:var(--panel);
+    border:2px solid var(--p1);
+    padding:10px 22px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:700;
+    color:var(--p1);
+    z-index:999;
+    transition:transform .3s ease;
+    pointer-events:none;
+    white-space:nowrap;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+  }
+  .toast-box.on {
+    transform:translateX(-50%) translateY(0);
+  }
+
+  .hidden { display:none!important; }
+
+  /* Confetti container */
+  .confetti-container {
+    position:fixed; inset:0;
+    pointer-events:none; z-index:998;
+    overflow:hidden;
+  }
+  .confetti-piece {
+    position:absolute;
+    width:8px; height:8px;
+    top:-10px;
+    animation: confetti-fall linear forwards;
+  }
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div class="logo">⛏️ MC <span class="accent">Checker</span></div>
+    <div class="tagline">Real-Time Shared Minecraft Checklist</div>
+  </div>
+
+  <!-- SETUP -->
+  <div id="setup" class="setup-wrap">
+    <div class="card">
+      <div class="card-title">🎮 Get Started</div>
+      <div class="field">
+        <label>Your Username</label>
+        <input id="nameIn" placeholder="Enter your name..." maxlength="16" autocomplete="off" spellcheck="false"/>
+      </div>
+      <button class="btn btn-green" onclick="doCreate()">
+        <span>⚔️</span> Create Room
+      </button>
+      <div class="divider">— OR —</div>
+      <div class="field">
+        <label>Room Code</label>
+        <input id="codeIn" placeholder="XXXXX" maxlength="5" style="text-transform:uppercase; font-family:'Press Start 2P',monospace; font-size:18px; letter-spacing:6px;" autocomplete="off" spellcheck="false"/>
+      </div>
+      <button class="btn btn-blue" onclick="doJoin()">
+        <span>🎮</span> Join Room
+      </button>
+    </div>
+  </div>
+
+  <!-- WAITING -->
+  <div id="waiting" class="setup-wrap hidden">
+    <div class="card" style="text-align:center;">
+      <div class="card-title">📡 Room Created!</div>
+      <p style="font-size:11px; color:var(--muted); margin-bottom:12px;">Share this code with your friend:</p>
+      <div class="room-code-big" id="waitCode">-----</div>
+      <button class="btn btn-gold btn-sm" onclick="copyLink()" style="margin:14px auto 0; width:auto;">
+        📋 Copy Invite Link
+      </button>
+      <p class="hint pulse" style="margin-top:16px; color:var(--gold);">⏳ Waiting for Player 2 to join...</p>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div id="game" class="hidden">
+    <div class="room-bar">
+      <div class="room-bar-left">
+        <span class="room-label">Room</span>
+        <span class="room-code-sm" id="barCode">-----</span>
+        <button class="btn btn-gold btn-sm" onclick="copyLink()">📋</button>
+      </div>
+      <div class="room-bar-right" id="connStatus">
+        <span class="online-dot"></span>
+        <span class="online-text">Connected</span>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="col p1" id="col1"></div>
+      <div class="col p2" id="col2"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-box" id="toast"></div>
+<div class="confetti-container" id="confetti"></div>
+
+<script>
+// ============================================
+// FIREBASE CONFIG (Public demo instance)
+// Using a public realtime DB for sync
+// ============================================
+firebase.initializeApp({
+  apiKey: "AIzaSyBVSy3C9mRI1oksBxOEbgGMLqOOPyFE3Os",
+  authDomain: "mc-checker-live.firebaseapp.com",
+  databaseURL: "https://mc-checker-live-default-rtdb.firebaseio.com",
+  projectId: "mc-checker-live"
+});
+const db = firebase.database();
+
+// ============================================
+// CHECKLIST DATA
+// ============================================
+const LIST = [
+  { cat:"🐉 Boss Drops & Rare Items", emoji:"🐉", items:[
+    "Dragon Egg",
+    "Nether Star",
+    "Enchanted Golden Apple"
+  ]},
+  { cat:"🛡️ Armor Sets", emoji:"🛡️", items:[
+    "Full Iron Armor",
+    "Full Diamond Armor",
+    "Full Netherite Armor"
+  ]},
+  { cat:"⚔️ Weapons & Tools", emoji:"⚔️", items:[
+    "Trident",
+    "Enchanting Table",
+    "Spyglass",
+    "Clock",
+    "Name Tag",
+    "Saddle"
+  ]},
+  { cat:"🏗️ Structures & Builds", emoji:"🏗️", items:[
+    "Beacon",
+    "Full Beacon (All Layers)",
+    "Shulker Box"
+  ]},
+  { cat:"✈️ Exploration Loot", emoji:"✈️", items:[
+    "Elytra",
+    "Totem of Undying",
+    "Woodland Mansion Map",
+    "Silence Armor Trim",
+    "Sniffer Egg",
+    "Turtle Scute"
+  ]},
+  { cat:"🎵 Music Discs", emoji:"🎵", items:[
+    "Pigstep Disc",
+    "Music Disc - 13",
+    "Music Disc - Cat",
+    "Music Disc - Blocks",
+    "Music Disc - Chirp",
+    "Music Disc - Far",
+    "Music Disc - Mall",
+    "Music Disc - Mellohi",
+    "Music Disc - Stal",
+    "Music Disc - Strad",
+    "Music Disc - Ward",
+    "Music Disc - Wait",
+    "Music Disc - otherside",
+    "Music Disc - 5",
+    "Music Disc - Relic"
+  ]},
+  { cat:"💀 Mob Heads", emoji:"💀", items:[
+    "Skeleton Skull",
+    "Wither Skeleton Skull",
+    "Zombie Head",
+    "Creeper Head",
+    "Piglin Head",
+    "Dragon Head"
+  ]},
+  { cat:"🐾 Pets & Mobs", emoji:"🐾", items:[
+    "Blue Axolotl",
+    "3 Tamed Horses",
+    "Panda",
+    "Charged Creeper (Pet)"
+  ]},
+  { cat:"💎 Valuables", emoji:"💎", items:[
+    "Golden Apple",
+    "Stack of Diamonds (64)"
+  ]}
+];
+
+const TOTAL_ITEMS = LIST.reduce((s,c) => s + c.items.length, 0);
+
+// ============================================
+// STATE
+// ============================================
+let room = null;
+let me = null; // 1 or 2
+let myName = '';
+let ref = null;
+let state = null;
+
+// ============================================
+// ROOM
+// ============================================
+function rid() {
+  const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let r = '';
+  for(let i=0;i<5;i++) r += c[Math.floor(Math.random()*c.length)];
+  return r;
+}
+
+function doCreate() {
+  myName = document.getElementById('nameIn').value.trim();
+  if(!myName){ toast('Enter your name!'); return; }
+  room = rid();
+  me = 1;
+  ref = db.ref('rooms/' + room);
+
+  const init = {
+    p1name: myName,
+    p2name: '',
+    p1checks: {},
+    p2checks: {},
+    created: Date.now()
+  };
+
+  ref.set(init).then(() => {
+    document.getElementById('waitCode').textContent = room;
+    show('waiting');
+    listen();
+  }).catch(e => {
+    toast('Error creating room: ' + e.message);
+  });
+}
+
+function doJoin() {
+  myName = document.getElementById('nameIn').value.trim();
+  if(!myName){ toast('Enter your name!'); return; }
+  const code = document.getElementById('codeIn').value.trim().toUpperCase();
+  if(!code || code.length < 4){ toast('Enter a valid room code!'); return; }
+
+  room = code;
+  ref = db.ref('rooms/' + room);
+
+  ref.once('value').then(snap => {
+    if(!snap.exists()){
+      toast('Room not found! Check the code.');
+      return;
+    }
+    const d = snap.val();
+    if(d.p2name && d.p2name.length > 0){
+      // Room full, maybe reconnecting as p2
+      me = 2;
+    } else {
+      me = 2;
+      ref.update({ p2name: myName });
+    }
+    show('game');
+    listen();
+    toast('Joined room ' + room + '!');
+  }).catch(e => {
+    toast('Error: ' + e.message);
+  });
+}
+
+// ============================================
+// FIREBASE LISTENER
+// ============================================
+function listen() {
+  ref.on('value', snap => {
+    if(!snap.exists()) return;
+    state = snap.val();
+
+    // If waiting and p2 joined, go to game
+    if(me === 1 && state.p2name && !document.getElementById('game').classList.contains('hidden') === false){
+      show('game');
+      toast(state.p2name + ' joined!');
+      spawnConfetti();
+    }
+
+    // Check if p2 joined while on waiting screen
+    if(me === 1 && state.p2name && document.getElementById('waiting').classList.contains('hidden') === false){
+      show('game');
+      toast(state.p2name + ' joined!');
+      spawnConfetti();
+    }
+
+    render();
+  });
+}
+
+// ============================================
+// RENDER
+// ============================================
+function render() {
+  if(!state) return;
+
+  document.getElementById('barCode').textContent = room;
+
+  renderCol(1, state.p1name || 'Player 1', state.p1checks || {});
+  renderCol(2, state.p2name || 'Player 2', state.p2checks || {});
+}
+
+function renderCol(pn, name, checks) {
+  const col = document.getElementById('col' + pn);
+  const isMine = (pn === me);
+  const count = Object.values(checks).filter(Boolean).length;
+  const pct = TOTAL_ITEMS > 0 ? Math.round((count / TOTAL_ITEMS) * 100) : 0;
+
+  // Remember which categories are open
+  const openCats = new Set();
+  col.querySelectorAll('.cat.open').forEach(el => openCats.add(el.dataset.cat));
+
+  let h = '';
+
+  // Header
+  h += `<div class="col-head">`;
+  h += `<span class="pname">${esc(name)}${isMine ? ' (You)' : ''}</span>`;
+  h += `<span class="pscore">${count}/${TOTAL_ITEMS}</span>`;
+  h += `</div>`;
+
+  // Progress
+  h += `<div class="prog-wrap">`;
+  h += `<div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+  h += `<div class="prog-pct">${pct}% Complete</div>`;
+  h += `</div>`;
+
+  // Items
+  h += `<div class="items-scroll">`;
+
+  LIST.forEach(cat => {
+    const catKey = cat.cat;
+    const catChecked = cat.items.filter(i => checks[sanitize(i)]).length;
+    const isOpen = openCats.has(catKey);
+
+    h += `<div class="cat ${isOpen ? 'open' : ''}" data-cat="${esc(catKey)}">`;
+    h += `<div class="cat-head" onclick="togCat(this)">`;
+    h += `<span class="cat-title"><span class="cat-emoji">${cat.emoji}</span>${catKey.replace(/^[^\s]+\s/,'')}</span>`;
+    h += `<span class="cat-right">`;
+    h += `<span class="cat-count">${catChecked}/${cat.items.length}</span>`;
+    h += `<span class="cat-arrow">▶</span>`;
+    h += `</span></div>`;
+    h += `<div class="cat-body">`;
+
+    cat.items.forEach(item => {
+      const key = sanitize(item);
+      const done = checks[key] ? true : false;
+      const cls = done ? 'done' : '';
+      const off = isMine ? '' : 'off';
+
+      h += `<div class="ci ${cls} ${off}" onclick="${isMine ? `tog(${pn},'${key}',${!done})` : ''}">`;
+      h += `<div class="cb">${done ? '✦' : ''}</div>`;
+      h += `<span class="cl">${item}</span>`;
+      h += `</div>`;
+    });
+
+    h += `</div></div>`;
+  });
+
+  h += `</div>`;
+
+  col.innerHTML = h;
+}
+
+// ============================================
+// ACTIONS
+// ============================================
+function tog(pn, key, val) {
+  if(pn !== me) return;
+  const path = `rooms/${room}/p${pn}checks/${key}`;
+  if(val){
+    db.ref(path).set(true);
+  } else {
+    db.ref(path).remove();
+  }
+}
+
+function togCat(el) {
+  el.parentElement.classList.toggle('open');
+}
+
+function sanitize(str) {
+  return str.replace(/[^a-zA-Z0-9]/g, '_');
+}
+
+function esc(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+// ============================================
+// UI HELPERS
+// ============================================
+function show(id) {
+  ['setup','waiting','game'].forEach(s => {
+    document.getElementById(s).classList.toggle('hidden', s !== id);
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2800);
+}
+
+function copyLink() {
+  const url = location.origin + location.pathname + '?room=' + room;
+  navigator.clipboard.writeText(url).then(() => {
+    toast('📋 Invite link copied!');
+  }).catch(() => {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = url;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('📋 Invite link copied!');
+  });
+}
+
+function spawnConfetti() {
+  const container = document.getElementById('confetti');
+  const colors = ['#4ade80','#60a5fa','#fbbf24','#f87171','#a78bfa','#fb923c','#34d399'];
+  for(let i = 0; i < 60; i++){
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = (Math.random() * 1.5) + 's';
+    piece.style.width = (5 + Math.random() * 8) + 'px';
+    piece.style.height = (5 + Math.random() * 8) + 'px';
+    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    container.appendChild(piece);
+  }
+  setTimeout(() => { container.innerHTML = ''; }, 6000);
+}
+
+// ============================================
+// INIT
+// ============================================
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const urlRoom = params.get('room');
+  if(urlRoom){
+    document.getElementById('codeIn').value = urlRoom.toUpperCase();
+  }
+
+  document.getElementById('nameIn').addEventListener('keydown', e => {
+    if(e.key === 'Enter') doCreate();
+  });
+  document.getElementById('codeIn').addEventListener('keydown', e => {
+    if(e.key === 'Enter') doJoin();
+  });
+});
+</script>
+
+</body>
+</html>
